@@ -9,7 +9,9 @@ from sqlalchemy import (
     DateTime,
     func,
 )
+from datetime import datetime
 
+from sqlalchemy import Integer, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -100,4 +102,13 @@ class User(Base):
         "RefreshToken",
         back_populates="user",
     )
-    
+    failed_login_attempts: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        nullable=False,
+    )
+
+    locked_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )

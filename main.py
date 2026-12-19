@@ -7,6 +7,7 @@ from sqlalchemy import text
 from app.core.config import settings
 from app.db.session import engine, AsyncSessionLocal
 
+# API routers
 from app.api.v1.auth import router as auth_router
 from app.api.v1.users import router as users_router
 from app.api.v1.projects import router as projects_router
@@ -17,18 +18,21 @@ from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1 import notifications
 
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    # Startup
+    # Startup: verify database connection
     async with engine.connect() as connection:
         await connection.execute(text("SELECT 1"))
+
+    print("Database connected successfully.")
 
     yield
 
     # Shutdown
     await engine.dispose()
+
+    print("Database connection closed.")
 
 
 app = FastAPI(
@@ -39,45 +43,16 @@ app = FastAPI(
 )
 
 
-app.include_router(
-    auth_router,
-    prefix="/api/v1",
-)
+# Register API routers
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(users_router, prefix="/api/v1")
+app.include_router(projects_router, prefix="/api/v1")
+app.include_router(tasks_router, prefix="/api/v1")
+app.include_router(comments_router, prefix="/api/v1")
+app.include_router(activities_router, prefix="/api/v1")
+app.include_router(dashboard_router, prefix="/api/v1")
+app.include_router(notifications.router, prefix="/api/v1")
 
-app.include_router(
-    users_router,
-    prefix="/api/v1",
-)
-
-app.include_router(
-    projects_router,
-    prefix="/api/v1",
-)
-
-app.include_router(
-    tasks_router,
-    prefix="/api/v1",
-)
-
-app.include_router(
-    comments_router,
-    prefix="/api/v1",
-)
-
-app.include_router(
-    activities_router,
-    prefix="/api/v1",
-)
-
-app.include_router(
-    dashboard_router,
-    prefix="/api/v1",
-)
-
-app.include_router(
-    notifications.router,
-    prefix="/api/v1",
-)
 
 @app.get("/")
 async def root():

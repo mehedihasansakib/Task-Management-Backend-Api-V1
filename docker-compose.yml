@@ -1,5 +1,8 @@
 
+
 services:
+
+  # PostgreSQL Database
   db:
     image: postgres:17
     container_name: task_management_db
@@ -7,7 +10,7 @@ services:
 
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Mehe@65432
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: TaskAPI
 
     ports:
@@ -17,10 +20,109 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d task_management"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U task_admin -d task_management"]
+      interval: 10s
       timeout: 5s
       retries: 5
 
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: task_management_redis
+    restart: unless-stopped
+
+    command: redis-server --appendonly yes
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  # FastAPI Application
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: task_management_api
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${DB_PASSWORD}@db:5432/TaskAPI
+      REDIS_URL: redis://redis:6379/0
+
+    ports:
+      - "8000:8000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+
+  # Celery Worker
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: task_management_celery_worker
+    restart: unless-stopped
+
+    command: celery -A app.worker.celery_app worker --loglevel=info --pool=solo
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${DB_PASSWORD}@db:5432/TaskAPI
+      REDIS_URL: redis://redis:6379/0
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+
+  # Celery Beat Scheduler
+  celery_beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: task_management_celery_beat
+    restart: unless-stopped
+
+    command: celery -A app.worker.celery_app beat --loglevel=info
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${DB_PASSWORD}@db:5432/TaskAPI
+      REDIS_URL: redis://redis:6379/0
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+
 volumes:
   postgres_data:
+  redis_data:
