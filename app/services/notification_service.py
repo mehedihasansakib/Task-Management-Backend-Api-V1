@@ -61,7 +61,7 @@ async def list_notifications(
 
     if unread_only:
         query = query.where(
-            Notification.is_read == False
+            Notification.is_read.is_(False)
         )
 
     count_query = select(func.count()).select_from(
@@ -136,7 +136,7 @@ async def mark_all_notifications_read(
         update(Notification)
         .where(
             Notification.recipient_id == user.id,
-            Notification.is_read == False,
+            Notification.is_read.is_(False),
         )
         .values(
             is_read=True,
@@ -159,7 +159,7 @@ async def get_unread_count(
         .select_from(Notification)
         .where(
             Notification.recipient_id == user.id,
-            Notification.is_read == False,
+            Notification.is_read.is_(False),
         )
     )
 

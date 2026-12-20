@@ -63,7 +63,7 @@ async def register_user(
         raise HTTPException(
             status_code=409,
             detail="Email already registered",
-        )
+        ) from None
 
     return user
 
@@ -174,7 +174,7 @@ async def refresh_access_token(
         raise
 
     except Exception:
-        raise unauthorized()
+        raise unauthorized() from None
 
     token_digest = hash_token(token)
 
@@ -269,7 +269,7 @@ async def logout_user(
         raise
 
     except Exception:
-        raise unauthorized()
+        raise unauthorized() from None
 
     result = await db.execute(
         update(RefreshToken)

@@ -38,7 +38,7 @@ async def get_current_user(
             status_code=401,
             detail="Invalid or expired access token",
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from None
 
     user = await db.get(User, user_id)
 

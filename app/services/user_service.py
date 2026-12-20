@@ -64,7 +64,7 @@ async def update_user_profile(
         raise HTTPException(
             status_code=409,
             detail="Email address is already in use",
-        )
+        ) from None
 
     return user
 
