@@ -1,8 +1,7 @@
 import hashlib
 import secrets
 import uuid
-
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from jose import jwt
 
@@ -11,7 +10,7 @@ from app.core.config import settings
 
 def create_access_token(user_id: str) -> str:
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     payload = {
         "sub": user_id,

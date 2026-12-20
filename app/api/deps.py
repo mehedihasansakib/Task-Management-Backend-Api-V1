@@ -1,17 +1,13 @@
 
 import uuid
 
-
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi import Depends, HTTPException, status
-
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.user import User
 
+from app.core.security import decode_token
 from app.db.session import get_db
 from app.models.user import User
-from app.core.security import decode_token
-
 
 bearer_scheme = HTTPBearer()
 

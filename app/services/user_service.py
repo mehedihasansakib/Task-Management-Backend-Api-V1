@@ -1,24 +1,20 @@
 
-from uuid import UUID
-from datetime import datetime, timezone
-
+from datetime import UTC, datetime
 from math import ceil
-
-from sqlalchemy import select, func, or_, update
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.exc import IntegrityError
+from uuid import UUID
 
 from fastapi import HTTPException
-
-from app.models.user import User
-from app.models.refresh_token import RefreshToken
-
-from app.schemas.user import UserUpdate
+from sqlalchemy import func, or_, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import (
     hash_password,
     verify_password,
 )
+from app.models.refresh_token import RefreshToken
+from app.models.user import User
+from app.schemas.user import UserUpdate
 
 
 # GET CURRENT USER PROFILE
@@ -108,7 +104,7 @@ async def change_user_password(
             RefreshToken.user_id == user.id,
             RefreshToken.revoked_at.is_(None),
         )
-        .values(revoked_at=datetime.now(timezone.utc))
+        .values(revoked_at=datetime.now(UTC))
     )
 
     await db.commit()
@@ -220,7 +216,7 @@ async def deactivate_user(
             RefreshToken.user_id == user.id,
             RefreshToken.revoked_at.is_(None),
         )
-        .values(revoked_at=datetime.now(timezone.utc))
+        .values(revoked_at=datetime.now(UTC))
     )
 
     await db.commit()
@@ -257,7 +253,7 @@ async def delete_user(
             RefreshToken.user_id == user.id,
             RefreshToken.revoked_at.is_(None),
         )
-        .values(revoked_at=datetime.now(timezone.utc))
+        .values(revoked_at=datetime.now(UTC))
     )
 
     await db.commit()

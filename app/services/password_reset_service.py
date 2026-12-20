@@ -1,19 +1,17 @@
 import hashlib
 import secrets
-
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
-
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.models.user import User
+from app.core.security import hash_password
 from app.models.password_reset import PasswordResetToken
 from app.models.refresh_token import RefreshToken
+from app.models.user import User
 
-from app.core.security import hash_password
 
 def hash_reset_token(token: str):
 
@@ -44,7 +42,7 @@ async def request_password_reset(
         user_id=user.id,
         token_hash=hash_reset_token(raw_token),
         expires_at=(
-            datetime.now(timezone.utc)
+            datetime.now(UTC)
             + timedelta(
                 minutes=settings.PASSWORD_RESET_EXPIRE_MINUTES
             )
@@ -86,7 +84,7 @@ async def confirm_password_reset(
 
     reset_record = result.scalar_one_or_none()
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     if reset_record is None or reset_record.used_at is not None:
         raise HTTPException(

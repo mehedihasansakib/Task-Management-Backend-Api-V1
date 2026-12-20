@@ -1,7 +1,7 @@
 
-import aiosmtplib
-
 from email.message import EmailMessage
+
+import aiosmtplib
 
 from app.core.config import settings
 

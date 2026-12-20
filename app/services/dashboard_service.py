@@ -1,17 +1,14 @@
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
-from fastapi import HTTPException
-
-from sqlalchemy import select, func, or_
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.project import Project
 from app.models.project_member import ProjectMember
 from app.models.task import Task
 from app.models.user import User
-
 from app.services.task_service import get_task_project
 
 # ==========================================
@@ -45,7 +42,7 @@ async def get_task_statistics(
     task_query,
 ):
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     total = await db.scalar(
         select(func.count()).select_from(

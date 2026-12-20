@@ -4,29 +4,26 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.user import User
-from app.api.deps import get_current_user
-
 from app.schemas.task import (
-    TaskCreate,
-    TaskUpdate,
-    TaskResponse,
-    TaskListResponse,
-    TaskStatusUpdate,
     TaskAssigneeUpdate,
+    TaskCreate,
+    TaskListResponse,
+    TaskResponse,
+    TaskStatusUpdate,
+    TaskUpdate,
 )
-
 from app.services.task_service import (
     create_task,
-    list_tasks,
-    get_task,
-    update_task,
-    update_task_status,
-    update_task_assignee,
     delete_task,
+    get_task,
+    list_tasks,
+    update_task,
+    update_task_assignee,
+    update_task_status,
 )
-
 
 router = APIRouter(
     prefix="/projects/{project_id}/tasks",

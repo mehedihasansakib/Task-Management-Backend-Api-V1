@@ -1,16 +1,13 @@
 
 from uuid import UUID
 
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from fastapi import HTTPException
 
 from app.models.task import Task
 from app.models.task_activity import TaskActivity
 from app.models.user import User
-
-
 
 # ==========================================
 # RECORD ACTIVITY

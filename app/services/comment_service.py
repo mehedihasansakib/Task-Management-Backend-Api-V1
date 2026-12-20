@@ -8,15 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.comment import Comment
 from app.models.task import Task
 from app.models.user import User
-
 from app.schemas.comment import (
     CommentCreate,
     CommentUpdate,
 )
-
-from app.services.task_service import get_task_project
 from app.services.activity_service import record_activity
 from app.services.notification_service import create_notification
+from app.services.task_service import get_task_project
 
 # ==========================================
 # GET TASK AND CHECK PROJECT ACCESS

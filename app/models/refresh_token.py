@@ -1,6 +1,7 @@
 import uuid
-from datetime import datetime, timezone
-from sqlalchemy import ForeignKey, String, DateTime
+from datetime import UTC, datetime
+
+from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -45,6 +46,6 @@ class RefreshToken(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         nullable=False,
     )

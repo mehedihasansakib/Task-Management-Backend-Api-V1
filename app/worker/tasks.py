@@ -1,6 +1,9 @@
-from celery import shared_task
 import asyncio
+
+from celery import shared_task
+
 from app.core.email import send_email
+
 
 @shared_task(
     bind=True,

@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+
 class ActivityResponse(BaseModel):
 
     id: UUID

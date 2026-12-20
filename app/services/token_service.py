@@ -1,9 +1,7 @@
 import uuid
-
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
-
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,14 +11,13 @@ from app.core.token_utils import (
     generate_refresh_token,
     hash_refresh_token,
 )
-
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 
 
 def refresh_expiry():
 
-    return datetime.now(timezone.utc) + timedelta(
+    return datetime.now(UTC) + timedelta(
         days=settings.REFRESH_TOKEN_EXPIRE_DAYS
     )
 
@@ -72,7 +69,7 @@ async def rotate_refresh_token(
             detail="Invalid refresh token",
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # Detect reuse of an already revoked token.
     if stored_token.revoked_at is not None:
@@ -140,7 +137,7 @@ async def revoke_all_refresh_tokens(
     user: User,
 ):
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     await db.execute(
         update(RefreshToken)

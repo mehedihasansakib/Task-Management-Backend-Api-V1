@@ -1,17 +1,13 @@
 import math
 import uuid
-
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
-
-from sqlalchemy import select, func, update
-
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.notification import Notification
 from app.models.user import User
-
 from app.schemas.notification import (
     NotificationListResponse,
     NotificationResponse,
@@ -120,7 +116,7 @@ async def mark_notification_read(
 
         notification.is_read = True
 
-        notification.read_at = datetime.now(timezone.utc)
+        notification.read_at = datetime.now(UTC)
 
         await db.commit()
 
@@ -134,7 +130,7 @@ async def mark_all_notifications_read(
     user: User,
 ):
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     result = await db.execute(
         update(Notification)

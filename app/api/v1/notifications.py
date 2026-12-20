@@ -4,31 +4,24 @@ from fastapi import (
     APIRouter,
     Depends,
     Query,
-    status,
 )
-
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_db
-
 from app.api.deps import get_current_user
-
+from app.db.session import get_db
 from app.models.user import User
-
 from app.schemas.notification import (
     NotificationListResponse,
     NotificationResponse,
     UnreadCountResponse,
 )
-
 from app.services.notification_service import (
-    list_notifications,
-    mark_notification_read,
-    mark_all_notifications_read,
-    get_unread_count,
     delete_notification,
+    get_unread_count,
+    list_notifications,
+    mark_all_notifications_read,
+    mark_notification_read,
 )
-
 
 router = APIRouter(
     prefix="/notifications",

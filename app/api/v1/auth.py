@@ -1,39 +1,35 @@
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi_limiter.depends import RateLimiter
-from pyrate_limiter import Limiter, Rate, Duration
-from app.db.session import get_db
-from app.api.deps import get_current_user
-from app.models.user import User
+from pyrate_limiter import Duration, Limiter, Rate
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_current_user
+from app.db.session import get_db
+from app.models.user import User
 from app.schemas.auth import (
+    LoginRequest,
+    LogoutRequest,
+    RefreshRequest,
+    TokenResponse,
     UserRegister,
     UserResponse,
-    LoginRequest,
-    TokenResponse,
-    RefreshRequest,
-    LogoutRequest,
 )
-
 from app.schemas.password_reset import (
-    PasswordResetRequest,
     PasswordResetConfirm,
+    PasswordResetRequest,
 )
-
 from app.services.auth_service import (
-    register_user,
     login_user,
-    refresh_access_token,
-    logout_user,
     logout_all_devices,
+    logout_user,
+    refresh_access_token,
+    register_user,
 )
-
 from app.services.password_reset_service import (
-    request_password_reset,
     confirm_password_reset,
+    request_password_reset,
 )
-
 
 router = APIRouter(
     prefix="/auth",

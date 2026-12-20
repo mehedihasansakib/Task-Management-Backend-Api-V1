@@ -2,35 +2,29 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
-
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_db
-
-from app.models.user import User
-
 from app.api.deps import (
-    get_current_user,
     get_current_admin,
+    get_current_user,
 )
-
+from app.db.session import get_db
+from app.models.user import User
 from app.schemas.user import (
-    UserUpdate,
+    PasswordChange,
     UserDetailResponse,
     UserListResponse,
-    PasswordChange,
+    UserUpdate,
 )
-
 from app.services.user_service import (
-    get_user_profile,
-    update_user_profile,
     change_user_password,
-    get_all_users,
-    get_user_by_id,
     deactivate_user,
     delete_user,
+    get_all_users,
+    get_user_by_id,
+    get_user_profile,
+    update_user_profile,
 )
-
 
 router = APIRouter(
     prefix="/users",

@@ -4,20 +4,18 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.user import User
-from app.api.deps import get_current_user
-
 from app.schemas.dashboard import (
     DashboardOverviewResponse,
-    ProjectDashboardResponse,
     MyTasksDashboardResponse,
+    ProjectDashboardResponse,
 )
-
 from app.services.dashboard_service import (
     get_dashboard_overview,
-    get_project_dashboard,
     get_my_tasks_dashboard,
+    get_project_dashboard,
 )
 
 router = APIRouter(

@@ -1,13 +1,14 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
 
 from app.core.config import settings
 from app.models.user import User
 
+
 def check_account_lock(user: User):
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     if user.locked_until is None:
         return
@@ -16,7 +17,7 @@ def check_account_lock(user: User):
 
     if locked_until.tzinfo is None:
         locked_until = locked_until.replace(
-            tzinfo=timezone.utc
+            tzinfo=UTC
         )
 
     if locked_until > now:
@@ -40,7 +41,7 @@ def record_failed_login(user: User):
     ):
 
         user.locked_until = (
-            datetime.now(timezone.utc)
+            datetime.now(UTC)
             + timedelta(
                 minutes=settings.ACCOUNT_LOCKOUT_MINUTES
             )

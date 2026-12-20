@@ -2,23 +2,19 @@
 from math import ceil
 from uuid import UUID
 
-from sqlalchemy import select, func, or_
+from fastapi import HTTPException
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi import HTTPException
-
-from app.models.user import User
 from app.models.project import Project
 from app.models.project_member import ProjectMember
 from app.models.task import Task
-
+from app.models.user import User
 from app.schemas.project import (
     ProjectCreate,
     ProjectUpdate,
 )
-
 from app.services.notification_service import create_notification
-
 
 # ==========================================
 # CHECK PROJECT ACCESS

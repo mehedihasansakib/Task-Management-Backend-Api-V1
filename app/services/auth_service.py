@@ -1,28 +1,23 @@
 
 import hashlib
 import uuid
-
-from datetime import datetime, timezone
-
-from sqlalchemy import select, update
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.exc import IntegrityError
+from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
-
-from app.models.user import User
-from app.models.refresh_token import RefreshToken
-
-from app.schemas.auth import UserRegister
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import (
-    hash_password,
-    verify_password,
     create_access_token,
     create_refresh_token,
     decode_token,
+    hash_password,
+    verify_password,
 )
-
+from app.models.refresh_token import RefreshToken
+from app.models.user import User
+from app.schemas.auth import UserRegister
 from app.services.login_security import (
     check_account_lock,
     record_failed_login,
@@ -135,7 +130,7 @@ async def login_user(
         token_hash=hash_token(refresh_token),
         expires_at=datetime.fromtimestamp(
             payload["exp"],
-            tz=timezone.utc,
+            tz=UTC,
         ),
     )
 
@@ -198,7 +193,7 @@ async def refresh_access_token(
     if stored_token is None:
         raise unauthorized()
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     if stored_token.revoked_at is not None:
         raise unauthorized()
@@ -233,7 +228,7 @@ async def refresh_access_token(
         token_hash=hash_token(new_refresh),
         expires_at=datetime.fromtimestamp(
             new_payload["exp"],
-            tz=timezone.utc,
+            tz=UTC,
         ),
     )
 
@@ -284,7 +279,7 @@ async def logout_user(
             RefreshToken.revoked_at.is_(None),
         )
         .values(
-            revoked_at=datetime.now(timezone.utc)
+            revoked_at=datetime.now(UTC)
         )
     )
 
@@ -304,7 +299,7 @@ async def logout_all_devices(
     user: User,
 ):
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     await db.execute(
         update(RefreshToken)

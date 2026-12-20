@@ -1,11 +1,10 @@
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from jose import jwt, JWTError
+from jose import jwt
 from pwdlib import PasswordHash
 
 from app.core.config import settings
-
 
 password_hash = PasswordHash.recommended()
 
@@ -31,7 +30,7 @@ def verify_password(
 # Generate JWT token
 def create_access_token(subject: str) -> str:
 
-    expire = datetime.now(timezone.utc) + timedelta(
+    expire = datetime.now(UTC) + timedelta(
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
@@ -39,7 +38,7 @@ def create_access_token(subject: str) -> str:
         "sub": subject,
         "type": "access",
         "exp": expire,
-        "iat": datetime.now(timezone.utc),
+        "iat": datetime.now(UTC),
     }
 
     return jwt.encode(
@@ -52,7 +51,7 @@ def create_access_token(subject: str) -> str:
 # Generate refresh token
 def create_refresh_token(subject: str) -> str:
 
-    expire = datetime.now(timezone.utc) + timedelta(
+    expire = datetime.now(UTC) + timedelta(
         days=settings.REFRESH_TOKEN_EXPIRE_DAYS
     )
 
@@ -60,7 +59,7 @@ def create_refresh_token(subject: str) -> str:
         "sub": subject,
         "type": "refresh",
         "exp": expire,
-        "iat": datetime.now(timezone.utc),
+        "iat": datetime.now(UTC),
         "jti": __import__("uuid").uuid4().hex,
     }
 
